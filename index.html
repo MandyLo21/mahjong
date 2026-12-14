@@ -119,17 +119,17 @@
             flex-shrink: 0;
         }
 
-        /* 玩家手牌尺寸：確保手機觸控目標充足且不擁擠 */
+        /* 玩家手牌尺寸：手機版盡量維持一行顯示，並保留清晰高度與點擊面積 */
         .tile-hand {
-            width: clamp(36px, 9.2vw, 54px);
-            height: clamp(48px, 12.2vw, 76px);
-            min-height: 44px;
+            width: clamp(21px, 5.4vw, 56px);
+            height: clamp(46px, 11.8vw, 78px);
+            min-height: 46px;
         }
 
         @media (orientation: landscape) and (max-height: 520px) {
             .tile-hand {
-                width: clamp(30px, 6.2vh, 46px);
-                height: clamp(42px, 9.8vh, 64px);
+                width: clamp(28px, 5.4vw, 48px);
+                height: clamp(42px, 10.5vh, 64px);
                 min-height: 42px;
             }
         }
@@ -150,22 +150,14 @@
             margin-left: clamp(6px, 1.6vw, 18px);
         }
 
-        /* 棄牌河與副露牌尺寸 */
+        /* 棄牌河與副露牌尺寸：手機版略微放大更清晰 */
         .tile-discard {
-            width: clamp(22px, 5.4vw, 36px);
-            height: clamp(30px, 7.2vw, 50px);
+            width: clamp(25px, 6.2vw, 36px);
+            height: clamp(34px, 8.4vw, 50px);
             border-radius: 4px;
             box-shadow: 0 2px 0 var(--tile-side), 0 3px 5px var(--tile-shadow);
             cursor: default;
         }
-
-        @media (orientation: landscape) and (max-height: 520px) {
-            .tile-discard {
-                width: clamp(20px, 4.2vh, 30px);
-                height: clamp(27px, 5.8vh, 42px);
-            }
-        }
-
         .tile-meld {
             width: clamp(25px, 6.2vw, 40px);
             height: clamp(34px, 8.4vw, 56px);
@@ -264,29 +256,37 @@
             height: 1.5px;
             background: rgba(255, 255, 255, 0.75);
         }
-        .mj-svg {
+
+        /* 手機手牌容器：盡量維持一行排列（17張牌同排），必要時支援橫向滑動不換行 */
+        .player-hand-grid {
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 1.5px;
+            max-width: 100%;
             width: 100%;
-            height: 100%;
-            display: block;
-            pointer-events: none;
+            overflow-x: auto;
+            overflow-y: visible;
+            padding: 14px 2px 4px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .player-hand-grid::-webkit-scrollbar {
+            display: none;
         }
 
-        /* 動作喊聲特效動畫 */
-        @keyframes shoutPop {
-            0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
-            50% { transform: scale(1.2) rotate(3deg); opacity: 1; }
-            75% { transform: scale(0.95) rotate(-1deg); opacity: 1; }
-            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        @media (min-width: 768px) {
+            .player-hand-grid {
+                gap: 4px;
+                width: auto;
+                padding: 10px 0 0;
+            }
         }
-
-        .action-banner {
-            animation: shoutPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-            text-shadow: 0 4px 12px rgba(0,0,0,0.6), 0 0 20px rgba(251, 191, 36, 0.8);
-        }
-
-        /* 按鈕互動質感 (拇指友善觸控大小) */
+        /* 手機與桌機通用字體放大與觸控友善優化 */
         .btn-action {
-            min-height: 40px;
+            min-height: 44px;
+            font-size: 0.95rem;
             transition: all 0.15s ease;
             box-shadow: 0 3px 0 rgba(0,0,0,0.35), 0 5px 10px rgba(0,0,0,0.25);
         }
@@ -301,23 +301,6 @@
         .btn-action:disabled {
             opacity: 0.45;
             cursor: not-allowed;
-        }
-
-        /* 手機手牌容器：窄螢幕自動兩排均勻排列，寬螢幕單排置中 */
-        .player-hand-grid {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: flex-end;
-            gap: 4px 3px;
-            max-width: 100%;
-        }
-
-        @media (min-width: 768px) {
-            .player-hand-grid {
-                flex-wrap: nowrap;
-                gap: 4px;
-            }
         }
 
         /* 隱藏捲軸但保留滑動能力 */
@@ -417,9 +400,9 @@
     </header>
 
     <!-- 手機與平板次要狀態列 -->
-    <div class="flex lg:hidden justify-between items-center px-2.5 py-0.5 text-[11px] bg-black/25 border-b border-white/10 shrink-0">
+    <div class="flex lg:hidden justify-between items-center px-3 py-1 text-xs sm:text-sm bg-black/25 border-b border-white/10 shrink-0">
         <span><strong id="mobileWindBadge" class="text-amber-300">東風圈</strong> · 莊：<strong id="mobileDealerBadge">玩家</strong></span>
-        <span>剩餘牌牆：<strong id="mobileWallBadge" class="text-emerald-300">72</strong> 張</span>
+        <span>剩餘牌牆：<strong id="mobileWallBadge" class="text-emerald-300 text-sm">72</strong> 張</span>
     </div>
 
     <!-- ======================================================================
@@ -443,10 +426,10 @@
         </section>
 
         <!-- 【中段區域：左家(上家) + 中央棄牌河與指示盤 + 右家(下家)】 -->
-        <div class="flex-1 flex items-stretch justify-between w-full my-0.5 sm:my-1 relative min-h-0 gap-1 sm:gap-2">
+        <div class="flex-1 flex items-stretch justify-between w-full my-0.5 sm:my-1 relative min-h-0 gap-0.5 sm:gap-2">
             
             <!-- 【上家：AI 3 (西)】 -->
-            <section class="flex flex-col items-center justify-center z-10 w-12 sm:w-24 shrink-0">
+            <section class="flex flex-col items-center justify-center z-10 w-10 sm:w-24 shrink-0">
                 <div class="flex flex-col items-center mb-0.5 px-1 py-0.5 rounded-lg bg-black/35 border border-white/10 text-[10px] sm:text-xs text-center w-full">
                     <div class="flex items-center justify-center gap-0.5">
                         <span id="badge-3" class="px-1 rounded bg-slate-700 font-bold">西</span>
@@ -476,12 +459,12 @@
                     </div>
 
                     <!-- 中央方向與狀態羅盤 -->
-                    <div class="flex flex-col items-center justify-center px-2 py-1.5 sm:p-3 rounded-xl bg-black/50 border border-white/15 shadow-inner text-center shrink-0 max-w-[44%]">
-                        <div class="text-[10px] sm:text-xs text-emerald-300 font-bold tracking-wider">輪到出牌</div>
-                        <div id="turnIndicator" class="text-xs sm:text-lg font-black text-amber-300 px-2 py-0.5 rounded-lg bg-white/10 border border-amber-400/30 mt-0.5 truncate max-w-full">
+                    <div class="flex flex-col items-center justify-center px-2.5 py-2 sm:p-3 rounded-xl bg-black/50 border border-white/15 shadow-inner text-center shrink-0 max-w-[46%]">
+                        <div class="text-xs sm:text-sm text-emerald-300 font-bold tracking-wider">輪到出牌</div>
+                        <div id="turnIndicator" class="text-sm sm:text-lg font-black text-amber-300 px-2.5 py-0.5 rounded-lg bg-white/10 border border-amber-400/30 mt-0.5 truncate max-w-full">
                             玩家 (南)
                         </div>
-                        <div id="statusHint" class="text-[10px] sm:text-[11px] text-white/85 mt-1 leading-tight line-clamp-2">
+                        <div id="statusHint" class="text-xs sm:text-sm text-white/90 mt-1 leading-tight line-clamp-2">
                             請選擇一張牌打出
                         </div>
                     </div>
@@ -506,7 +489,7 @@
             </div>
 
             <!-- 【下家：AI 1 (東)】 -->
-            <section class="flex flex-col items-center justify-center z-10 w-12 sm:w-24 shrink-0">
+            <section class="flex flex-col items-center justify-center z-10 w-10 sm:w-24 shrink-0">
                 <div class="flex flex-col items-center mb-0.5 px-1 py-0.5 rounded-lg bg-black/35 border border-white/10 text-[10px] sm:text-xs text-center w-full">
                     <div class="flex items-center justify-center gap-0.5">
                         <span id="badge-1" class="px-1 rounded bg-slate-700 font-bold">東</span>
@@ -526,14 +509,13 @@
         <section class="w-full flex flex-col items-center z-20 pt-0.5 shrink-0">
             
             <!-- 玩家狀態徽章與高可見度拇指動作列 -->
-            <div class="w-full max-w-4xl flex items-center justify-between gap-1.5 px-1.5 mb-1 min-h-[40px]">
-                <!-- 玩家資訊與聽牌提示 -->
-                <div class="flex items-center gap-1.5 bg-black/45 px-2.5 py-1 rounded-full border border-white/15 text-[11px] sm:text-sm shrink-0">
+            <div class="w-full max-w-4xl flex items-center justify-between gap-1.5 px-1.5 mb-1 min-h-[44px]">
+                <div class="flex items-center gap-1.5 bg-black/45 px-3 py-1.5 rounded-full border border-white/15 text-xs sm:text-base shrink-0">
                     <span id="badge-0" class="px-1.5 py-0.5 rounded bg-amber-600 text-white font-bold">南</span>
                     <span class="font-bold">玩家</span>
-                    <span id="dealer-0" class="px-1.5 py-0.5 rounded bg-red-600 text-white font-black text-[10px] sm:text-xs">莊 連0</span>
+                    <span id="dealer-0" class="px-1.5 py-0.5 rounded bg-red-600 text-white font-black text-xs">莊 連0</span>
                     <span id="score-0" class="text-amber-300 font-mono font-bold">1000</span>
-                    <span id="tenpaiBadge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-600 text-white font-bold text-[10px] sm:text-xs animate-pulse">
+                    <span id="tenpaiBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold text-xs animate-pulse">
                         ✨ 聽牌
                     </span>
                 </div>
@@ -904,35 +886,52 @@
                 5: [[26, 26, '#15803d'], [74, 26, '#1d4ed8'], [50, 50, '#dc2626'], [26, 74, '#1d4ed8'], [74, 74, '#15803d']],
                 6: [[28, 26, '#15803d'], [50, 26, '#15803d'], [72, 26, '#15803d'], [28, 74, '#1d4ed8'], [50, 74, '#1d4ed8'], [72, 74, '#1d4ed8']],
                 7: [[50, 18, '#dc2626'], [26, 48, '#15803d'], [50, 48, '#15803d'], [74, 48, '#15803d'], [26, 80, '#1d4ed8'], [50, 80, '#1d4ed8'], [74, 80, '#1d4ed8']],
-                8: [[28, 22, '#15803d'], [50, 22, '#15803d'], [72, 22, '#15803d'], [26, 52, '#dc2626'], [74, 52, '#dc2626'], [28, 80, '#1d4ed8'], [50, 80, '#1d4ed8'], [72, 80, '#1d4ed8']],
                 9: [[26, 22, '#15803d'], [50, 22, '#15803d'], [74, 22, '#15803d'], [26, 50, '#dc2626'], [50, 50, '#dc2626'], [74, 50, '#dc2626'], [26, 78, '#1d4ed8'], [50, 78, '#1d4ed8'], [74, 78, '#1d4ed8']]
             };
 
-            const h = (n >= 7) ? 20 : 28;
-            const w = (n >= 7) ? 11 : 13;
-            const sticks = (stickMap[n] || []).map(([cx, cy, col]) => {
-                const topY = cy - h / 2;
-                const botY = cy + h / 2;
-                return `
-                    <rect x="${cx - w / 2}" y="${topY}" width="${w}" height="${h}" rx="${w / 2}" fill="${col}"/>
-                    <line x1="${cx - w / 2 - 1}" y1="${cy}" x2="${cx + w / 2 + 1}" y2="${cy}" stroke="#ffffff" stroke-width="${isSmall ? 2.6 : 2}"/>
-                    <line x1="${cx - w / 2 + 1}" y1="${topY + 3}" x2="${cx + w / 2 - 1}" y2="${topY + 3}" stroke="#fef08a" stroke-width="1.2" opacity="0.85"/>
-                    <line x1="${cx - w / 2 + 1}" y1="${botY - 3}" x2="${cx + w / 2 - 1}" y2="${botY - 3}" stroke="#fef08a" stroke-width="1.2" opacity="0.85"/>
+            // 傳統麻將標準八條：上下兩排交錯呈「M」與「W」形竹節排列
+            if (n === 8) {
+                const drawStick = (cx, cy, rot = 0, col = '#15803d') => `
+                    <g transform="translate(${cx},${cy}) rotate(${rot})">
+                        <rect x="-5.5" y="-17" width="11" height="34" rx="5.5" fill="${col}"/>
+                        <line x1="-6" y1="0" x2="6" y2="0" stroke="#ffffff" stroke-width="${isSmall ? 2.4 : 1.8}"/>
+                        <line x1="-3.5" y1="-12" x2="3.5" y2="-12" stroke="#fef08a" stroke-width="1.2" opacity="0.85"/>
+                        <line x1="-3.5" y1="12" x2="3.5" y2="12" stroke="#fef08a" stroke-width="1.2" opacity="0.85"/>
+                    </g>
                 `;
-            }).join('');
+                return `<svg class="mj-svg" viewBox="0 0 100 100" aria-hidden="true">
+                    ${drawStick(18, 28, 0, '#15803d')}
+                    ${drawStick(38, 28, -28, '#15803d')}
+                    ${drawStick(62, 28, 28, '#15803d')}
+                    ${drawStick(82, 28, 0, '#15803d')}
+                    ${drawStick(18, 72, 0, '#15803d')}
+                    ${drawStick(38, 72, 28, '#15803d')}
+                    ${drawStick(62, 72, -28, '#15803d')}
+                    ${drawStick(82, 72, 0, '#15803d')}
+                </svg>`;
+            }
+
+            const sticks = (stickMap[n] || []).map(([cx, cy, col]) => `
+                <g transform="translate(${cx},${cy})">
+                    <rect x="-5.5" y="-17" width="11" height="34" rx="5.5" fill="${col}"/>
+                    <line x1="-6" y1="0" x2="6" y2="0" stroke="#ffffff" stroke-width="${isSmall ? 2.4 : 1.8}"/>
+                    <line x1="-3.5" y1="-12" x2="3.5" y2="-12" stroke="#fef08a" stroke-width="1.2" opacity="0.85"/>
+                    <line x1="-3.5" y1="12" x2="3.5" y2="12" stroke="#fef08a" stroke-width="1.2" opacity="0.85"/>
+                </g>
+            `).join('');
 
             return `<svg class="mj-svg" viewBox="0 0 100 100" aria-hidden="true">${sticks}</svg>`;
         }
 
-        // 產生傳統麻將圖案牌面 HTML（萬字花紋、筒子圓點、條子竹節、字牌）
-        function renderTileInnerHTML(id, isSmall = false) {
-            // 0~8: 萬子（上方紅字數字 + 下方傳統藍字「萬」紋樣）
+        // 統一渲染麻將牌面 HTML（含放大清晰的字體與傳統 SVG 圖騰）
+        function renderTileInnerHTML(id, isSmall) {
+            // 0~8: 萬子（紅字大數字 + 藍字「萬」）
             if (id >= 0 && id <= 8) {
-                const topCls = isSmall ? 'text-[10px] sm:text-[11px]' : 'text-xs sm:text-sm';
-                const botCls = isSmall ? 'text-[11px] sm:text-xs' : 'text-sm sm:text-lg';
-                return `<div class="mahjong-face">
-                    <span class="wan-top-num ${topCls}">${NUM_CHARS[id]}</span>
-                    <span class="wan-bot-glyph ${botCls}">萬</span>
+                const topSize = isSmall ? 'text-sm sm:text-base' : 'text-[15px] sm:text-2xl';
+                const botSize = isSmall ? 'text-xs' : 'text-[12px] sm:text-lg';
+                return `<div class="mahjong-face justify-center gap-0.5">
+                    <span class="wan-top-num ${topSize}">${NUM_CHARS[id]}</span>
+                    <span class="wan-bot-glyph ${botSize}">萬</span>
                 </div>`;
             }
 
@@ -950,7 +949,7 @@
 
             // 27~30: 風牌（東、南、西、北）
             if (id >= 27 && id <= 30) {
-                const honorSize = isSmall ? 'text-sm sm:text-base font-black' : 'text-lg sm:text-2xl font-black';
+                const honorSize = isSmall ? 'text-base sm:text-lg font-black' : 'text-lg sm:text-3xl font-black';
                 return `<div class="mahjong-face justify-center">
                     <span class="suit-wind ${honorSize}">${WIND_CHARS[id - 27]}</span>
                 </div>`;
@@ -958,7 +957,7 @@
 
             // 31~33: 三元牌（中、發、白）
             const d = id - 31;
-            const honorSize = isSmall ? 'text-sm sm:text-base font-black' : 'text-lg sm:text-2xl font-black';
+            const honorSize = isSmall ? 'text-base sm:text-lg font-black' : 'text-lg sm:text-3xl font-black';
             if (d === 0) {
                 return `<div class="mahjong-face justify-center">
                     <span class="suit-zhong ${honorSize}">中</span>
@@ -969,8 +968,12 @@
                     <span class="suit-fa ${honorSize}">發</span>
                 </div>`;
             }
-            return `<div class="mahjong-face justify-center">
-                <span class="suit-bai ${isSmall ? 'text-[10px] sm:text-xs px-0.5' : 'text-xs sm:text-sm px-1'}">白</span>
+            // 傳統麻將白板：藍色雙層花紋框
+            return `<div class="mahjong-face p-0.5">
+                <svg class="mj-svg" viewBox="0 0 100 100" aria-hidden="true">
+                    <rect x="14" y="10" width="72" height="80" rx="6" fill="none" stroke="#1d4ed8" stroke-width="5"/>
+                    <rect x="23" y="19" width="54" height="62" rx="3" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="10 5"/>
+                </svg>
             </div>`;
         }
 
