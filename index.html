@@ -119,17 +119,19 @@
             flex-shrink: 0;
         }
 
-        /* 玩家手牌尺寸：手機版盡量維持一行顯示，並保留清晰高度與點擊面積 */
+        /* 玩家手牌尺寸：電腦與手機皆維持一行完整顯示，不被裁切 */
         .tile-hand {
-            width: clamp(21px, 5.4vw, 56px);
-            height: clamp(46px, 11.8vw, 78px);
+            flex: 1 1 0%;
+            min-width: 0;
+            max-width: 54px;
+            height: clamp(46px, 11.8vw, 76px);
             min-height: 46px;
         }
 
         @media (orientation: landscape) and (max-height: 520px) {
             .tile-hand {
-                width: clamp(28px, 5.4vw, 48px);
-                height: clamp(42px, 10.5vh, 64px);
+                max-width: 46px;
+                height: clamp(42px, 10.5vh, 62px);
                 min-height: 42px;
             }
         }
@@ -147,16 +149,38 @@
 
         /* 剛摸進來的牌間距區隔 */
         .tile-drawn {
-            margin-left: clamp(6px, 1.6vw, 18px);
+            margin-left: clamp(4px, 1vw, 12px);
         }
-
-        /* 棄牌河與副露牌尺寸：手機版略微放大更清晰 */
-        .tile-discard {
-            width: clamp(25px, 6.2vw, 36px);
-            height: clamp(34px, 8.4vw, 50px);
-            border-radius: 4px;
-            box-shadow: 0 2px 0 var(--tile-side), 0 3px 5px var(--tile-shadow);
-            cursor: default;
+        /* 傳統麻將圖案佈局：確保所有文字與 SVG 圖案垂直水平置中 */
+        .mahjong-face {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2px;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .mj-svg {
+            width: 92%;
+            height: 92%;
+            display: block;
+            margin: auto;
+        }
+        .wan-top-num {
+            font-weight: 900;
+            line-height: 1;
+            color: #b91c1c;
+            text-align: center;
+        }
+        .wan-bot-glyph {
+            font-weight: 900;
+            line-height: 1;
+            color: #1d4ed8;
+            letter-spacing: -0.05em;
+            text-align: center;
         }
         .tile-meld {
             width: clamp(25px, 6.2vw, 40px);
@@ -165,11 +189,12 @@
             cursor: default;
         }
 
-        /* 牌背樣式（AI手牌與暗槓） */
-        .tile-back {
-            background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 100%), var(--tile-back);
-            border: 1.5px solid var(--tile-back-border);
-            box-shadow: 0 2px 0 var(--tile-back-border), 0 3px 6px var(--tile-shadow);
+        /* 棄牌河單張尺寸（避免 SVG 圖案放大失控） */
+        .tile-discard {
+            width: clamp(21px, 5.4vw, 34px);
+            height: clamp(29px, 7.2vw, 46px);
+            border-radius: 4px;
+            cursor: default;
         }
 
         /* 算牌輔助：場上相同牌高亮提示 */
@@ -262,25 +287,25 @@
             display: flex;
             flex-wrap: nowrap;
             justify-content: center;
+        /* 手機與電腦手牌容器：強制單排不裁切，完整顯示 16~17 張牌 */
+        .player-hand-grid {
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: center;
             align-items: flex-end;
-            gap: 1.5px;
+            gap: 2px;
             max-width: 100%;
             width: 100%;
-            overflow-x: auto;
-            overflow-y: visible;
-            padding: 14px 2px 4px;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: none;
-        }
-        .player-hand-grid::-webkit-scrollbar {
-            display: none;
+            overflow: visible;
+            padding: 14px 4px 4px;
         }
 
         @media (min-width: 768px) {
             .player-hand-grid {
                 gap: 4px;
-                width: auto;
-                padding: 10px 0 0;
+                width: 100%;
+                max-width: 980px;
+                padding: 14px 8px 4px;
             }
         }
         /* 手機與桌機通用字體放大與觸控友善優化 */
@@ -350,12 +375,12 @@
         </div>
 
         <!-- 右側控制工具列（手機精簡緊湊、可橫滑不溢位） -->
-        <div class="flex items-center gap-1 sm:gap-2 text-xs overflow-x-auto no-scrollbar shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 text-sm overflow-x-auto no-scrollbar shrink-0">
             <!-- 難度選擇 -->
             <div class="flex items-center bg-black/35 rounded-lg p-0.5 border border-white/15 shrink-0">
-                <span class="px-1.5 text-[11px] opacity-80 hidden md:inline">難度</span>
+                <span class="px-1.5 text-xs sm:text-sm opacity-90 hidden md:inline">難度</span>
                 <select id="difficultySelect" onchange="changeDifficulty(this.value)" aria-label="選擇難度"
-                        class="bg-transparent text-amber-300 font-bold px-1.5 py-1 rounded focus:outline-none cursor-pointer text-xs">
+                        class="bg-transparent text-amber-300 font-bold px-2 py-1 rounded focus:outline-none cursor-pointer text-sm">
                     <option value="easy" class="bg-slate-800 text-white">🌱 新手</option>
                     <option value="normal" selected class="bg-slate-800 text-white">⚔️ 進階</option>
                     <option value="master" class="bg-slate-800 text-white">🔥 大師</option>
@@ -364,9 +389,9 @@
 
             <!-- 防眼睛疲勞模式切換 -->
             <div class="flex items-center bg-black/35 rounded-lg p-0.5 border border-white/15 shrink-0" title="切換防眼睛疲勞護眼色調">
-                <span class="px-1 text-[11px] opacity-80 hidden md:inline">👁️</span>
+                <span class="px-1 text-xs sm:text-sm opacity-90 hidden md:inline">👁️</span>
                 <select id="themeSelect" onchange="changeTheme(this.value)" aria-label="護眼模式"
-                        class="bg-transparent text-emerald-300 font-bold px-1.5 py-1 rounded focus:outline-none cursor-pointer text-xs">
+                        class="bg-transparent text-emerald-300 font-bold px-2 py-1 rounded focus:outline-none cursor-pointer text-sm">
                     <option value="green" selected class="bg-slate-800 text-white">🌿 翡翠綠</option>
                     <option value="dark" class="bg-slate-800 text-white">🌙 夜幕黑</option>
                     <option value="sepia" class="bg-slate-800 text-white">📜 羊皮紙</option>
@@ -375,34 +400,34 @@
 
             <!-- 音效開關 -->
             <button id="soundToggleBtn" onclick="toggleSound()" 
-                    class="min-w-[34px] min-h-[34px] px-2 py-1 rounded-lg bg-black/35 hover:bg-black/55 border border-white/15 transition shrink-0" title="開關音效" aria-label="開關音效">
+                    class="min-w-[38px] min-h-[38px] px-2.5 py-1 rounded-lg bg-black/35 hover:bg-black/55 border border-white/15 transition shrink-0 text-base" title="開關音效" aria-label="開關音效">
                 🔊
             </button>
 
             <!-- 戰績統計按鈕 -->
             <button onclick="openModal('statsModal')" 
-                    class="min-h-[34px] px-2 py-1 rounded-lg bg-black/35 hover:bg-black/55 border border-white/15 font-medium transition shrink-0">
+                    class="min-h-[38px] px-2.5 py-1 rounded-lg bg-black/35 hover:bg-black/55 border border-white/15 font-bold text-sm transition shrink-0">
                 📊<span class="hidden sm:inline ml-1">戰績</span>
             </button>
 
             <!-- 規則說明按鈕 -->
             <button onclick="openModal('rulesModal')" 
-                    class="min-h-[34px] px-2 py-1 rounded-lg bg-black/35 hover:bg-black/55 border border-white/15 font-medium transition shrink-0">
+                    class="min-h-[38px] px-2.5 py-1 rounded-lg bg-black/35 hover:bg-black/55 border border-white/15 font-bold text-sm transition shrink-0">
                 📖<span class="hidden sm:inline ml-1">規則</span>
             </button>
 
             <!-- 新局按鈕 -->
             <button onclick="startNewGame(true)" 
-                    class="min-h-[34px] px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold shadow transition shrink-0">
+                    class="min-h-[38px] px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm shadow transition shrink-0">
                 🔄<span class="hidden sm:inline ml-1">重開</span>
             </button>
         </div>
     </header>
 
     <!-- 手機與平板次要狀態列 -->
-    <div class="flex lg:hidden justify-between items-center px-3 py-1 text-xs sm:text-sm bg-black/25 border-b border-white/10 shrink-0">
+    <div class="flex lg:hidden justify-between items-center px-3 py-1 text-sm sm:text-base bg-black/25 border-b border-white/10 shrink-0">
         <span><strong id="mobileWindBadge" class="text-amber-300">東風圈</strong> · 莊：<strong id="mobileDealerBadge">玩家</strong></span>
-        <span>剩餘牌牆：<strong id="mobileWallBadge" class="text-emerald-300 text-sm">72</strong> 張</span>
+        <span>剩餘牌牆：<strong id="mobileWallBadge" class="text-emerald-300 text-base">72</strong> 張</span>
     </div>
 
     <!-- ======================================================================
@@ -412,11 +437,11 @@
 
         <!-- 【對家：AI 2 (北)】 -->
         <section class="flex flex-col items-center justify-center w-full z-10 shrink-0">
-            <div class="flex items-center gap-1.5 mb-0.5 px-2.5 py-0.5 rounded-full bg-black/35 border border-white/10 text-[11px]">
-                <span id="badge-2" class="px-1.5 rounded bg-slate-700 font-bold">北</span>
+            <div class="flex items-center gap-2 mb-1 px-3 py-1 rounded-full bg-black/40 border border-white/15 text-sm sm:text-base">
+                <span id="badge-2" class="px-2 py-0.5 rounded bg-slate-700 font-bold text-sm">北</span>
                 <span class="font-bold text-sky-300">對家 AI</span>
-                <span id="dealer-2" class="hidden px-1 rounded bg-red-600 text-white font-black text-[10px]">莊</span>
-                <span id="score-2" class="text-amber-200 font-mono">1000分</span>
+                <span id="dealer-2" class="hidden px-1.5 py-0.5 rounded bg-red-600 text-white font-black text-xs">莊</span>
+                <span id="score-2" class="text-amber-200 font-mono font-bold">1000分</span>
             </div>
             <!-- 對家手牌與副露 -->
             <div class="flex items-center justify-center gap-1.5 flex-wrap max-w-full">
@@ -426,17 +451,17 @@
         </section>
 
         <!-- 【中段區域：左家(上家) + 中央棄牌河與指示盤 + 右家(下家)】 -->
-        <div class="flex-1 flex items-stretch justify-between w-full my-0.5 sm:my-1 relative min-h-0 gap-0.5 sm:gap-2">
+        <div class="flex-1 flex items-stretch justify-between w-full my-0.5 sm:my-1 relative min-h-0 gap-1 sm:gap-2">
             
             <!-- 【上家：AI 3 (西)】 -->
-            <section class="flex flex-col items-center justify-center z-10 w-10 sm:w-24 shrink-0">
-                <div class="flex flex-col items-center mb-0.5 px-1 py-0.5 rounded-lg bg-black/35 border border-white/10 text-[10px] sm:text-xs text-center w-full">
-                    <div class="flex items-center justify-center gap-0.5">
-                        <span id="badge-3" class="px-1 rounded bg-slate-700 font-bold">西</span>
-                        <span id="dealer-3" class="hidden px-1 rounded bg-red-600 text-white font-black text-[9px]">莊</span>
+            <section class="flex flex-col items-center justify-center z-10 w-14 sm:w-28 shrink-0">
+                <div class="flex flex-col items-center mb-1 px-1.5 py-1 rounded-lg bg-black/40 border border-white/15 text-xs sm:text-sm text-center w-full">
+                    <div class="flex items-center justify-center gap-1">
+                        <span id="badge-3" class="px-1.5 py-0.5 rounded bg-slate-700 font-bold text-xs sm:text-sm">西</span>
+                        <span id="dealer-3" class="hidden px-1 rounded bg-red-600 text-white font-black text-[10px]">莊</span>
                     </div>
-                    <span class="font-bold text-purple-300 truncate w-full">上家</span>
-                    <span id="score-3" class="text-amber-200 font-mono text-[9px] sm:text-[10px]">1000</span>
+                    <span class="font-bold text-purple-300 truncate w-full mt-0.5">上家</span>
+                    <span id="score-3" class="text-amber-200 font-mono font-bold text-[11px] sm:text-xs">1000</span>
                 </div>
                 <div id="melds-3" class="flex flex-col gap-0.5 my-0.5 items-center"></div>
                 <div id="hand-3" class="flex flex-col gap-0.5 items-center"></div>
@@ -459,13 +484,13 @@
                     </div>
 
                     <!-- 中央方向與狀態羅盤 -->
-                    <div class="flex flex-col items-center justify-center px-2.5 py-2 sm:p-3 rounded-xl bg-black/50 border border-white/15 shadow-inner text-center shrink-0 max-w-[46%]">
+                    <div class="flex flex-col items-center justify-center mx-auto px-3 py-2 sm:p-3 rounded-xl bg-black/50 border border-white/15 shadow-inner text-center shrink-0 max-w-[160px] sm:max-w-[46%]">
                         <div class="text-xs sm:text-sm text-emerald-300 font-bold tracking-wider">輪到出牌</div>
                         <div id="turnIndicator" class="text-sm sm:text-lg font-black text-amber-300 px-2.5 py-0.5 rounded-lg bg-white/10 border border-amber-400/30 mt-0.5 truncate max-w-full">
                             玩家 (南)
                         </div>
-                        <div id="statusHint" class="text-xs sm:text-sm text-white/90 mt-1 leading-tight line-clamp-2">
-                            請選擇一張牌打出
+                        <div id="statusHint" class="text-[11px] sm:text-sm text-white/90 mt-1 leading-snug">
+                            點牌選取，再點打出
                         </div>
                     </div>
 
@@ -489,14 +514,14 @@
             </div>
 
             <!-- 【下家：AI 1 (東)】 -->
-            <section class="flex flex-col items-center justify-center z-10 w-10 sm:w-24 shrink-0">
-                <div class="flex flex-col items-center mb-0.5 px-1 py-0.5 rounded-lg bg-black/35 border border-white/10 text-[10px] sm:text-xs text-center w-full">
-                    <div class="flex items-center justify-center gap-0.5">
-                        <span id="badge-1" class="px-1 rounded bg-slate-700 font-bold">東</span>
-                        <span id="dealer-1" class="hidden px-1 rounded bg-red-600 text-white font-black text-[9px]">莊</span>
+            <section class="flex flex-col items-center justify-center z-10 w-14 sm:w-28 shrink-0">
+                <div class="flex flex-col items-center mb-1 px-1.5 py-1 rounded-lg bg-black/40 border border-white/15 text-xs sm:text-sm text-center w-full">
+                    <div class="flex items-center justify-center gap-1">
+                        <span id="badge-1" class="px-1.5 py-0.5 rounded bg-slate-700 font-bold text-xs sm:text-sm">東</span>
+                        <span id="dealer-1" class="hidden px-1 rounded bg-red-600 text-white font-black text-[10px]">莊</span>
                     </div>
-                    <span class="font-bold text-rose-300 truncate w-full">下家</span>
-                    <span id="score-1" class="text-amber-200 font-mono text-[9px] sm:text-[10px]">1000</span>
+                    <span class="font-bold text-rose-300 truncate w-full mt-0.5">下家</span>
+                    <span id="score-1" class="text-amber-200 font-mono font-bold text-[11px] sm:text-xs">1000</span>
                 </div>
                 <div id="melds-1" class="flex flex-col gap-0.5 my-0.5 items-center"></div>
                 <div id="hand-1" class="flex flex-col gap-0.5 items-center"></div>
@@ -2169,7 +2194,7 @@
                     el.appendChild(t);
                 }
                 const countTag = document.createElement('span');
-                countTag.className = 'text-[10px] text-white/70 mt-0.5 font-mono';
+                countTag.className = 'text-xs sm:text-sm text-white/85 mt-1 font-mono font-bold';
                 countTag.textContent = `${count}張`;
                 el.appendChild(countTag);
             });
